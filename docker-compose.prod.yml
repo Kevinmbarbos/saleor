@@ -1,0 +1,33 @@
+version: '3.8'
+
+services:
+  # Backend will run on the host as an ASGI process (uvicorn/systemd) in this
+  # environment. The proxy routes /graphql/ to the host address.
+
+  dashboard:
+    image: ghcr.io/saleor/saleor-dashboard:3.22
+    environment:
+      - API_URL=http://localhost/graphql/
+      - APP_MOUNT_URI=/
+      - STATIC_URL=/
+    volumes:
+      - ./deployment/nginx/dashboard.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "9001:80"
+
+  storefront:
+    image: nginx:stable
+    volumes:
+      - ./storefront/dist:/usr/share/nginx/html:ro
+    ports:
+      - "3000:80"
+
+  proxy:
+    image: nginx:stable
+    network_mode: host
+    volumes:
+      - ./deployment/nginx/prod.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - dashboard
+      - storefront
+

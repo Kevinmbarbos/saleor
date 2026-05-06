@@ -1,0 +1,13 @@
+# Docker Compose com Dashboard em Português
+version: "3.9"
+
+services:
+  dashboard:
+    build:
+      context: ../../
+      dockerfile: deployment/docker/dashboard.Dockerfile
+    container_name: saleor-dashboard-pt
+    ports:
+      - "9001:80"
+    environment:
+      - PORT=80
